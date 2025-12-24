@@ -1,0 +1,39 @@
+graph TD
+    A[Content Submission] -->|POST /api/content/submit| B[FastAPI Backend]
+    B --> C{Auto Moderate?}
+    C -->|Yes| D[ModerationService]
+    C -->|No| E[Store as Pending]
+    
+    D --> F[OpenAI Moderation API]
+    D --> G[Claude API]
+    
+    F --> H[Score Fusion Engine]
+    G --> H
+    
+    H --> I[Policy Engine]
+    
+    I --> J{Load Active Policy}
+    J --> K[Apply Rules]
+    
+    K --> L{Decision?}
+    
+    L -->|safety_score < 30<br/>or auto_reject_flags| M[REJECT]
+    L -->|safety_score < threshold<br/>or review_flags| N[NEEDS REVIEW]
+    L -->|Passes all checks| O[APPROVE]
+    
+    M --> P[(PostgreSQL)]
+    N --> Q[Review Queue]
+    O --> P
+    
+    Q --> R[Human Reviewer]
+    R -->|Decision| P
+    
+    P --> S[Analytics Dashboard]
+    
+    style D fill:#e1f5ff
+    style I fill:#fff4e1
+    style M fill:#ffebee
+    style N fill:#fff9c4
+    style O fill:#e8f5e9
+    style F fill:#f3e5f5
+    style G fill:#f3e5f5
